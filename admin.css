@@ -1,0 +1,255 @@
+/* AL-NASRI Premium Admin Dashboard Styles */
+:root {
+    --adm-bg: #F6F5FB;
+    --adm-surface: #FFFFFF;
+    --adm-purple: #673AB7;
+    --adm-purple-dark: #452080;
+    --adm-purple-deep: #2E1065;
+    --adm-text: #1E1B2E;
+    --adm-muted: #6B6580;
+    --adm-border: rgba(103, 58, 183, 0.12);
+    --adm-sidebar-w: 260px;
+    --adm-sidebar-collapsed-w: 78px;
+}
+
+body.adm-shell {
+    background-color: var(--adm-bg);
+    font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--adm-text);
+    overflow-x: hidden;
+}
+
+.adm-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Deep Purple Sidebar */
+.adm-sidebar {
+    width: var(--adm-sidebar-w);
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #2E1065 0%, #4C1D95 55%, #5B21B6 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.25s ease, transform 0.25s ease;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1040;
+    box-shadow: 4px 0 24px rgba(46, 16, 101, 0.14);
+}
+
+.adm-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    min-height: 70px;
+}
+
+.adm-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.adm-brand-text {
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.adm-nav {
+    padding: 0.85rem 0.75rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.adm-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: rgba(255, 255, 255, 0.82);
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    margin-bottom: 0.22rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.adm-nav .nav-link i {
+    font-size: 1.1rem;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.adm-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.adm-nav .nav-link.active {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.adm-nav .nav-link.adm-logout {
+    color: #FCD34D;
+}
+
+/* Collapsed Desktop Sidebar */
+body.sidebar-collapsed .adm-sidebar {
+    width: var(--adm-sidebar-collapsed-w);
+}
+
+body.sidebar-collapsed .adm-brand-text,
+body.sidebar-collapsed .adm-nav .nav-label {
+    display: none;
+}
+
+body.sidebar-collapsed .adm-nav .nav-link {
+    justify-content: center;
+    padding: 0.7rem;
+}
+
+/* Main Content Area */
+.adm-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Glassmorphism Top Navigation */
+.adm-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--adm-border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.adm-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* Cards & Gradient Stat Cards */
+.adm-card {
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(69, 32, 128, 0.05);
+    transition: box-shadow 0.2s ease;
+}
+
+.adm-stat-card {
+    border-radius: 16px;
+    padding: 1.25rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(103, 58, 183, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.adm-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(103, 58, 183, 0.24);
+}
+
+.adm-stat-1 { background: linear-gradient(135deg, #673AB7 0%, #512DA8 100%); }
+.adm-stat-2 { background: linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%); }
+.adm-stat-3 { background: linear-gradient(135deg, #9333EA 0%, #6B21A8 100%); }
+.adm-stat-4 { background: linear-gradient(135deg, #5B21B6 0%, #312E81 100%); }
+.adm-stat-5 { background: linear-gradient(135deg, #8B5CF6 0%, #5B21B6 100%); }
+
+.adm-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.adm-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--adm-purple);
+}
+
+.adm-avatar-fallback {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--adm-purple);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.adm-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 27, 46, 0.45);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .adm-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        width: var(--adm-sidebar-w);
+    }
+    body.sidebar-mobile-open .adm-sidebar {
+        transform: translateX(0);
+    }
+    body.sidebar-mobile-open .adm-backdrop {
+        display: block;
+    }
+    .adm-content {
+        padding: 1rem;
+    }
+    .adm-topbar {
+        padding: 0.65rem 1rem;
+    }
+}
+
+@media print {
+    .no-print, .adm-sidebar, .adm-topbar, .adm-backdrop {
+        display: none !important;
+    }
+    .adm-content {
+        padding: 0 !important;
+    }
+}

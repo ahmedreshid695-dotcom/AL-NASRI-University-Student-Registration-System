@@ -1,0 +1,308 @@
+:root {
+    --alnasri-bg: #F0EEFF;
+    --alnasri-primary: #673AB7;
+    --alnasri-primary-dark: #452080;
+    --alnasri-primary-soft: rgba(103, 58, 183, 0.14);
+    --alnasri-text: #252238;
+    --alnasri-muted: #777386;
+    --alnasri-danger: #DC3545;
+}
+
+body {
+    background-color: var(--alnasri-bg);
+    font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
+    color: var(--alnasri-text);
+    overflow-x: hidden;
+}
+
+@keyframes cardFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gform-card {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Google Forms Style Public Registration */
+.gform-wrapper {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2.25rem 1rem 3.5rem;
+}
+
+.gform-card {
+    background: #FFFFFF;
+    border-radius: 14px;
+    border: 1px solid rgba(103, 58, 183, 0.12);
+    box-shadow: 0 4px 20px rgba(69, 32, 128, 0.06);
+    padding: 1.65rem 1.75rem;
+    margin-bottom: 1.1rem;
+    animation: cardFadeUp 0.35s ease both;
+    transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.gform-card:hover {
+    box-shadow: 0 6px 24px rgba(69, 32, 128, 0.1);
+}
+
+.gform-card:focus-within {
+    border-color: var(--alnasri-primary);
+    box-shadow: 0 6px 26px rgba(103, 58, 183, 0.14);
+}
+
+.gform-header-card {
+    border-top: 10px solid var(--alnasri-primary);
+    padding-top: 1.75rem;
+}
+
+.gform-brand {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--alnasri-primary);
+    background: rgba(103, 58, 183, 0.09);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+}
+
+.gform-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--alnasri-text);
+    margin-bottom: 0.45rem;
+    line-height: 1.25;
+}
+
+.gform-subtitle {
+    font-size: 0.95rem;
+    color: var(--alnasri-muted);
+    margin-bottom: 0.75rem;
+}
+
+.gform-required-note {
+    font-size: 0.82rem;
+    color: var(--alnasri-danger);
+    font-weight: 500;
+}
+
+.gform-label {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--alnasri-text);
+    margin-bottom: 0.8rem;
+    display: block;
+}
+
+.gform-req {
+    color: var(--alnasri-danger);
+    margin-left: 3px;
+}
+
+.gform-input,
+.gform-select {
+    border: 1.5px solid #e2deef;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-size: 0.96rem;
+    color: var(--alnasri-text);
+    background-color: #ffffff;
+    min-height: 48px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.gform-input::placeholder {
+    color: #9b97ab;
+}
+
+.gform-input:focus,
+.gform-select:focus {
+    border-color: var(--alnasri-primary);
+    box-shadow: 0 0 0 4px var(--alnasri-primary-soft);
+    outline: none;
+}
+
+.gform-radio-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.gform-radio-option {
+    position: relative;
+}
+
+.gform-radio-option .form-check-input {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    cursor: pointer;
+}
+
+.gform-radio-option .form-check-label {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.6rem;
+    border: 1.5px solid #e2deef;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--alnasri-text);
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gform-radio-option .form-check-label:hover {
+    background-color: #faf8ff;
+    border-color: #c5b6eb;
+}
+
+.gform-radio-option .form-check-input:checked {
+    background-color: var(--alnasri-primary);
+    border-color: var(--alnasri-primary);
+}
+
+.gform-radio-option .form-check-input:checked + .form-check-label {
+    border-color: var(--alnasri-primary);
+    background-color: #f6f2ff;
+    color: var(--alnasri-primary-dark);
+    box-shadow: 0 0 0 3px var(--alnasri-primary-soft);
+}
+
+@media (max-width: 576px) {
+    .gform-wrapper {
+        padding: 1.25rem 0.75rem 2.5rem;
+    }
+    .gform-card {
+        padding: 1.25rem 1.15rem;
+        border-radius: 12px;
+    }
+    .gform-title {
+        font-size: 1.45rem;
+    }
+    .gform-radio-group {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Compact Admin Login Card */
+.admin-login-card {
+    max-width: 380px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e4def7;
+    box-shadow: 0 8px 28px rgba(103, 58, 183, 0.12);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.admin-login-header {
+    background-color: var(--alnasri-primary);
+    color: #ffffff;
+    padding: 1.15rem 1.25rem;
+    text-align: center;
+}
+
+.btn-purple,
+.btn-alnasri {
+    background-color: var(--alnasri-primary);
+    border-color: var(--alnasri-primary);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.6rem 1.75rem;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn-purple:hover,
+.btn-purple:focus,
+.btn-alnasri:hover,
+.btn-alnasri:focus {
+    background-color: var(--alnasri-primary-dark);
+    border-color: var(--alnasri-primary-dark);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(103, 58, 183, 0.28);
+}
+
+.btn-purple:active,
+.btn-alnasri:active {
+    transform: translateY(1px);
+}
+
+.btn-outline-purple {
+    color: var(--alnasri-primary);
+    border-color: var(--alnasri-primary);
+    border-radius: 8px;
+}
+
+.btn-outline-purple:hover {
+    background-color: var(--alnasri-primary);
+    color: #ffffff;
+}
+
+.text-purple,
+.text-alnasri {
+    color: var(--alnasri-primary) !important;
+}
+
+/* Admin Dashboard Purple & White Theme */
+.admin-body {
+    background-color: #f6f4fc;
+}
+
+.admin-sidebar {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #4a148c 0%, #673AB7 100%);
+    color: #ffffff;
+}
+
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    margin-bottom: 0.3rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.card-modern {
+    border: 1px solid #e6e0f8;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(103, 58, 183, 0.06);
+}
+
+.stat-card {
+    border-left: 4px solid var(--alnasri-primary);
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .admin-content {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
