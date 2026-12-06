@@ -6,4 +6,4 @@ assets/uploads/branding/*
 !assets/uploads/branding/.gitkeep
 backups/
 *.env
-Unable to initialize device PRN
+/database/*.sql
