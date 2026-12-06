@@ -1,0 +1,9 @@
+config/secrets.php
+storage/backups/*.sql
+storage/backups/*.zip
+storage/logs/*.log
+assets/uploads/branding/*
+!assets/uploads/branding/.gitkeep
+backups/
+*.env
+Unable to initialize device PRN

@@ -1,0 +1,6 @@
+backups/
+config/secrets.php
+storage/logs/*.log
+storage/backups/*.sql
+database/alnasri_db_pre_*.sql
+.git/
