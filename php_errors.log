@@ -1,0 +1,14 @@
+[25-Nov-2026 10:27:08 Africa/Addis_Ababa] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1005 Can't create table `alnasri_db`.`departments` (errno: 150 "Foreign key constraint is incorrectly formed") in C:\xamppR\htdocs\AL-NASRI\app\Core\Migrator.php:33
+Stack trace:
+#0 C:\xamppR\htdocs\AL-NASRI\app\Core\Migrator.php(33): PDO->exec('CREATE TABLE IF...')
+#1 C:\xamppR\htdocs\AL-NASRI\database\migrate.php(14): App\Core\Migrator::ensureDatabaseAndMigrate()
+#2 {main}
+  thrown in C:\xamppR\htdocs\AL-NASRI\app\Core\Migrator.php on line 33
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  session_name(): Session name cannot be changed after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 21
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  session_set_cookie_params(): Session cookie parameters cannot be changed after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 28
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  ini_set(): Session ini settings cannot be changed after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 31
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  ini_set(): Session ini settings cannot be changed after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 32
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  session_start(): Session cannot be started after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 33
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 40
+[25-Nov-2026 10:53:32 Africa/Addis_Ababa] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated when there is no active session in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 40
+[05-Dec-2026 22:38:58 Africa/Addis_Ababa] PHP Warning:  session_regenerate_id(): Session ID cannot be regenerated after headers have already been sent in C:\xamppR\htdocs\AL-NASRI\app\Core\Session.php on line 40
