@@ -1,8 +1,12 @@
 config/secrets.php
+*.env
+
+/database/*.sql
 storage/backups/*.sql
 storage/backups/*.zip
 storage/logs/*.log
+
+backups/
+
 assets/uploads/branding/*
 !assets/uploads/branding/.gitkeep
-backups/
-*.env
