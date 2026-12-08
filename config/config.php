@@ -18,7 +18,7 @@ if (!is_dir(LOG_PATH)) {
 }
 
 ini_set('log_errors', '1');
-ini_set('error_log', LOG_PATH . '/php_errors.log');
+ini_set('error_log', APP_ENV === 'production' ? 'php://stderr' : (LOG_PATH . '/php_errors.log'));
 if (APP_ENV === 'production') {
     ini_set('display_errors', '0');
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
@@ -26,6 +26,16 @@ if (APP_ENV === 'production') {
     ini_set('display_errors', '1');
     error_reporting(E_ALL);
 }
+
+set_exception_handler(function (\Throwable $e): void {
+    error_log('AL-NASRI Uncaught Exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) {
+        http_response_code(503);
+        header('Content-Type: text/html; charset=utf-8');
+    }
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AL-NASRI – Service Notice</title><style>body{font-family:system-ui,sans-serif;background:#F0EEFF;color:#252238;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem}.card{background:#fff;border-radius:14px;border-top:8px solid #673AB7;padding:2rem;max-width:480px;box-shadow:0 6px 24px rgba(103,58,183,.12)}</style></head><body><div class="card"><h2 style="margin-top:0;color:#673AB7;">AL-NASRI</h2><p>The system is temporarily unavailable because the database connection is not configured or reachable yet.</p><p style="font-size:.9rem;color:#777386;margin-bottom:0;">Administrator: verify <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_NAME</code>, <code>DB_USER</code>, and <code>DB_PASS</code> in your hosting environment variables and ensure the database schema is imported.</p></div></body></html>';
+    exit;
+});
 
 date_default_timezone_set('Africa/Addis_Ababa');
 

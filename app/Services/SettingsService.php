@@ -15,10 +15,14 @@ class SettingsService
         if (self::$webCache !== null) {
             return self::$webCache;
         }
-        $rows = Database::getConnection()->query('SELECT setting_key, setting_value FROM website_settings')->fetchAll();
         $out = [];
-        foreach ($rows as $r) {
-            $out[$r['setting_key']] = $r['setting_value'];
+        try {
+            $rows = Database::getConnection()->query('SELECT setting_key, setting_value FROM website_settings')->fetchAll();
+            foreach ($rows as $r) {
+                $out[$r['setting_key']] = $r['setting_value'];
+            }
+        } catch (\Throwable $e) {
+            error_log('SettingsService fallback: ' . $e->getMessage());
         }
         self::$webCache = $out;
         return $out;
