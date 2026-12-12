@@ -131,7 +131,7 @@ $viewUni = !empty($_GET['view_id']) ? UniversityService::findById((int)$_GET['vi
                                                 <input type="hidden" name="status" value="<?= $u['status'] === 'active' ? 'inactive' : 'active' ?>">
                                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Status"><i class="bi bi-power"></i></button>
                                             </form>
-                                            <form method="POST" action="admin_dashboard.php?tab=universities" class="d-inline" onsubmit="return confirm('Delete this university? Only works if it has no departments or students.');">
+                                            <form method="POST" action="admin_dashboard.php?tab=universities" class="d-inline" onsubmit="return confirm('Delete this university along with its departments and enrolled students?');">
                                                 <?= Csrf::field() ?>
                                                 <input type="hidden" name="action" value="uni_delete">
                                                 <input type="hidden" name="id" value="<?= (int)$u['id'] ?>">

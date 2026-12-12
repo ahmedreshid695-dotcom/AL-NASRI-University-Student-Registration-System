@@ -48,7 +48,7 @@ class Database
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
-            PDO::ATTR_TIMEOUT            => 8,
+            PDO::ATTR_TIMEOUT            => 20,
         ];
         $useSsl = getenv('DB_SSL') === '1'
             || (int)$db['port'] === 4000

@@ -139,13 +139,31 @@ class DepartmentService
 
     public static function safeDelete(int $id): array
     {
-        $pdo = Database::getConnection();
-        $stuCount = (int)$pdo->query("SELECT COUNT(*) FROM students WHERE department_id = {$id}")->fetchColumn();
-        if ($stuCount > 0) {
-            return ['ok' => false, 'error' => 'Cannot delete department because students are enrolled in it. Deactivate it instead.'];
+        if ($id <= 0) {
+            return ['ok' => false, 'error' => 'Invalid department ID.'];
         }
-        $stmt = $pdo->prepare('DELETE FROM departments WHERE id = ?');
-        $stmt->execute([$id]);
-        return ['ok' => true];
+        $pdo = Database::getConnection();
+        $pdo->beginTransaction();
+        try {
+            $delStu = $pdo->prepare('DELETE FROM students WHERE department_id = ?');
+            $delStu->execute([$id]);
+
+            $delDept = $pdo->prepare('DELETE FROM departments WHERE id = ?');
+            $delDept->execute([$id]);
+
+            if ($delDept->rowCount() === 0) {
+                $pdo->rollBack();
+                return ['ok' => false, 'error' => 'Department not found.'];
+            }
+
+            $pdo->commit();
+            return ['ok' => true, 'deleted_students' => $delStu->rowCount()];
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Department delete error: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Failed to delete department.'];
+        }
     }
 }

@@ -120,7 +120,7 @@ $editDept = !empty($_GET['edit_id']) ? DepartmentService::findById((int)$_GET['e
                                                 <input type="hidden" name="status" value="<?= $d['status'] === 'active' ? 'inactive' : 'active' ?>">
                                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Status"><i class="bi bi-power"></i></button>
                                             </form>
-                                            <form method="POST" action="admin_dashboard.php?tab=departments" class="d-inline" onsubmit="return confirm('Delete this department?');">
+                                            <form method="POST" action="admin_dashboard.php?tab=departments" class="d-inline" onsubmit="return confirm('Delete this department and all students enrolled in it?');">
                                                 <?= Csrf::field() ?>
                                                 <input type="hidden" name="action" value="dept_delete">
                                                 <input type="hidden" name="id" value="<?= (int)$d['id'] ?>">

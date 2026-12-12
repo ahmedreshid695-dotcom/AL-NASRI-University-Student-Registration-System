@@ -116,17 +116,38 @@ class UniversityService
 
     public static function safeDelete(int $id): array
     {
+        if ($id <= 0) {
+            return ['ok' => false, 'error' => 'Invalid university ID.'];
+        }
         $pdo = Database::getConnection();
-        $deptCount = (int)$pdo->query("SELECT COUNT(*) FROM departments WHERE university_id = {$id}")->fetchColumn();
-        if ($deptCount > 0) {
-            return ['ok' => false, 'error' => 'Cannot delete university because it still has departments. Deactivate it or remove departments first.'];
+        $pdo->beginTransaction();
+        try {
+            $delStu = $pdo->prepare('DELETE FROM students WHERE university_id = ? OR department_id IN (SELECT id FROM departments WHERE university_id = ?)');
+            $delStu->execute([$id, $id]);
+
+            $delDept = $pdo->prepare('DELETE FROM departments WHERE university_id = ?');
+            $delDept->execute([$id]);
+
+            $delUni = $pdo->prepare('DELETE FROM universities WHERE id = ?');
+            $delUni->execute([$id]);
+
+            if ($delUni->rowCount() === 0) {
+                $pdo->rollBack();
+                return ['ok' => false, 'error' => 'University not found.'];
+            }
+
+            $pdo->commit();
+            return [
+                'ok' => true,
+                'deleted_departments' => $delDept->rowCount(),
+                'deleted_students' => $delStu->rowCount(),
+            ];
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('University delete error: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Failed to delete university.'];
         }
-        $stuCount = (int)$pdo->query("SELECT COUNT(*) FROM students WHERE university_id = {$id}")->fetchColumn();
-        if ($stuCount > 0) {
-            return ['ok' => false, 'error' => 'Cannot delete university because students are registered under it. Deactivate it instead.'];
-        }
-        $stmt = $pdo->prepare('DELETE FROM universities WHERE id = ?');
-        $stmt->execute([$id]);
-        return ['ok' => true];
     }
 }
