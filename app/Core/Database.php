@@ -50,8 +50,25 @@ class Database
             PDO::ATTR_EMULATE_PREPARES   => false,
             PDO::ATTR_TIMEOUT            => 8,
         ];
-        if (getenv('DB_SSL') === '1' && defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        $useSsl = getenv('DB_SSL') === '1'
+            || (int)$db['port'] === 4000
+            || stripos((string)$db['host'], 'tidbcloud.com') !== false;
+        if ($useSsl) {
+            $caCandidates = array_filter([
+                getenv('DB_SSL_CA') ?: null,
+                (defined('CONFIG_PATH') ? CONFIG_PATH : dirname(__DIR__, 2) . '/config') . '/certs/isrgrootx1.pem',
+                '/etc/ssl/certs/ca-certificates.crt',
+                '/etc/pki/tls/certs/ca-bundle.crt',
+            ]);
+            foreach ($caCandidates as $caPath) {
+                if (file_exists($caPath) && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+                    break;
+                }
+            }
+            if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = (getenv('DB_SSL_VERIFY') === '1');
+            }
         }
 
         try {

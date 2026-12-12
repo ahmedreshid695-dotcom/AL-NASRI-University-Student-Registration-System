@@ -10,6 +10,32 @@ class Validator
         return trim($value);
     }
 
+    public static function cleanSpaces(string $value): string
+    {
+        $cleaned = preg_replace('/\s+/u', ' ', trim($value));
+        return $cleaned ?? '';
+    }
+
+    public static function isValidName(string $name): bool
+    {
+        $cleaned = self::cleanSpaces($name);
+        $len = mb_strlen($cleaned, 'UTF-8');
+        if ($len < 2 || $len > 150) {
+            return false;
+        }
+        return (bool)preg_match('/^(?=.*\p{L})[\p{L}\s\'\x{2019}-]+$/u', $cleaned);
+    }
+
+    public static function isValidDepartment(string $department): bool
+    {
+        $cleaned = self::cleanSpaces($department);
+        $len = mb_strlen($cleaned, 'UTF-8');
+        if ($len < 2 || $len > 200) {
+            return false;
+        }
+        return (bool)preg_match('/^(?=.*\p{L})[\p{L}\s\'\x{2019}-]+$/u', $cleaned);
+    }
+
     public static function isValidEmail(string $email): bool
     {
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 190;
@@ -17,18 +43,17 @@ class Validator
 
     public static function normalizePhone(string $phone): string
     {
-        $cleaned = preg_replace('/[\s\-\(\)]+/', '', trim($phone));
+        $cleaned = preg_replace('/[\s\-]+/', '', trim($phone));
         return $cleaned ?? '';
     }
 
     public static function isValidPhone(string $phone): bool
     {
         $norm = self::normalizePhone($phone);
-        // Accepts Ethiopian local (09XXXXXXXX / 07XXXXXXXX), +2519/7XXXXXXXX, or international 8-15 digits
-        if (preg_match('/^(?:\+251|251|0)?[79]\d{8}$/', $norm)) {
-            return true;
-        }
-        return (bool)preg_match('/^\+?[1-9]\d{7,14}$/', $norm);
+        // Accept ONLY valid Ethiopian mobile formats:
+        // Ethio Telecom: 09XXXXXXXX or +2519XXXXXXXX
+        // Safaricom Ethiopia: 07XXXXXXXX or +2517XXXXXXXX
+        return (bool)preg_match('/^(?:0[79]\d{8}|\+251[79]\d{8})$/', $norm);
     }
 
     public static function isValidGender(string $gender): bool

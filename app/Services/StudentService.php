@@ -50,75 +50,72 @@ class StudentService
 
     public static function registerPublic(array $data): array
     {
-        $fullName = \App\Core\Validator::clean((string)($data['full_name'] ?? ''));
-        $universityName = \App\Core\Validator::clean((string)($data['university'] ?? ''));
-        $departmentName = \App\Core\Validator::clean((string)($data['department'] ?? ''));
-        $universityId = (int)($data['university_id'] ?? 0);
-        $departmentId = (int)($data['department_id'] ?? 0);
-        $gender = (string)($data['gender'] ?? '');
-        $phone = \App\Core\Validator::normalizePhone((string)($data['phone'] ?? ''));
+        $fullName       = \App\Core\Validator::cleanSpaces((string)($data['full_name'] ?? ''));
+        $universityId   = (int)($data['university_id'] ?? 0);
+        $departmentName = \App\Core\Validator::cleanSpaces((string)($data['department'] ?? ''));
+        $gender         = trim((string)($data['gender'] ?? ''));
+        $phone          = \App\Core\Validator::normalizePhone((string)($data['phone'] ?? ''));
 
-        if ($fullName === '' || mb_strlen($fullName) < 2 || mb_strlen($fullName) > 150) {
-            return ['ok' => false, 'error' => 'Full Name is required (2–150 characters).'];
-        }
+        $errors = [];
 
-        $usingTextInputs = ($universityName !== '' || $departmentName !== '' || ($universityId <= 0 && $departmentId <= 0));
-        if ($usingTextInputs) {
-            if ($universityName === '' || mb_strlen($universityName) < 2 || mb_strlen($universityName) > 200) {
-                return ['ok' => false, 'error' => 'University name is required (2–200 characters).'];
-            }
-            if ($departmentName === '' || mb_strlen($departmentName) < 2 || mb_strlen($departmentName) > 200) {
-                return ['ok' => false, 'error' => 'Department name is required (2–200 characters).'];
-            }
-        } else {
-            if ($universityId <= 0 || $departmentId <= 0) {
-                return ['ok' => false, 'error' => 'Please select both University and Department.'];
-            }
-            if (!DepartmentService::belongsToActiveUniversity($departmentId, $universityId)) {
-                return ['ok' => false, 'error' => 'Selected department does not belong to the selected active university.'];
-            }
-        }
-
-        if (!\App\Core\Validator::isValidGender($gender)) {
-            return ['ok' => false, 'error' => 'Please select Gender (Male or Female).'];
-        }
-        if (!\App\Core\Validator::isValidPhone($phone)) {
-            return ['ok' => false, 'error' => 'Please enter a valid Phone Number (e.g. 0912345678 or +251912345678).'];
+        if ($fullName === '') {
+            $errors['full_name'] = 'Full Name is required.';
+        } elseif (!\App\Core\Validator::isValidName($fullName)) {
+            $errors['full_name'] = 'Full Name must be 2–150 characters and contain only letters, spaces, hyphens, or apostrophes (no digits).';
         }
 
         $pdo = Database::getConnection();
+
+        if ($universityId <= 0) {
+            $errors['university_id'] = 'Please select a valid university from the list.';
+        } else {
+            $uStmt = $pdo->prepare("SELECT id FROM universities WHERE id = ? AND status = 'active' LIMIT 1");
+            $uStmt->execute([$universityId]);
+            if (!$uStmt->fetchColumn()) {
+                $errors['university_id'] = 'Selected university is invalid or inactive.';
+            }
+        }
+
+        if ($departmentName === '') {
+            $errors['department'] = 'Department is required.';
+        } elseif (!\App\Core\Validator::isValidDepartment($departmentName)) {
+            $errors['department'] = 'Department must be 2–200 characters and contain only letters, spaces, hyphens, or apostrophes (no digits).';
+        }
+
+        if (!\App\Core\Validator::isValidGender($gender)) {
+            $errors['gender'] = 'Please select Gender (Male or Female).';
+        }
+
+        if ($phone === '') {
+            $errors['phone'] = 'Phone Number is required.';
+        } elseif (!\App\Core\Validator::isValidPhone($phone)) {
+            $errors['phone'] = 'Please enter a valid Ethiopian mobile number (09XXXXXXXX, 07XXXXXXXX, +2519XXXXXXXX, or +2517XXXXXXXX).';
+        }
+
+        if (!empty($errors)) {
+            return ['ok' => false, 'errors' => $errors, 'error' => (string)reset($errors)];
+        }
+
         $pdo->beginTransaction();
         try {
-            if ($usingTextInputs) {
-                // Find or create university by name (case-insensitive)
-                $uStmt = $pdo->prepare('SELECT id FROM universities WHERE LOWER(name) = LOWER(?) LIMIT 1');
-                $uStmt->execute([$universityName]);
-                $universityId = (int)($uStmt->fetchColumn() ?: 0);
-                if ($universityId <= 0) {
-                    $uCode = 'U-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
-                    $insU = $pdo->prepare("INSERT INTO universities (name, code, status) VALUES (?, ?, 'active')");
-                    $insU->execute([$universityName, $uCode]);
-                    $universityId = (int)$pdo->lastInsertId();
-                }
-
-                // Find or create department under that university
-                $dStmt = $pdo->prepare('SELECT id FROM departments WHERE university_id = ? AND LOWER(name) = LOWER(?) LIMIT 1');
-                $dStmt->execute([$universityId, $departmentName]);
-                $departmentId = (int)($dStmt->fetchColumn() ?: 0);
-                if ($departmentId <= 0) {
-                    $dCode = 'D-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
-                    $insD = $pdo->prepare("INSERT INTO departments (university_id, name, code, status) VALUES (?, ?, ?, 'active')");
-                    $insD->execute([$universityId, $departmentName, $dCode]);
-                    $departmentId = (int)$pdo->lastInsertId();
-                }
-            }
-
-            // Prevent accidental duplicate submission
-            $dup = $pdo->prepare('SELECT id FROM students WHERE phone = ? AND full_name = ? AND university_id = ? AND department_id = ? LIMIT 1');
-            $dup->execute([$phone, $fullName, $universityId, $departmentId]);
+            // Check duplicate phone number before registration
+            $dup = $pdo->prepare('SELECT id FROM students WHERE phone = ? LIMIT 1');
+            $dup->execute([$phone]);
             if ($dup->fetch()) {
                 $pdo->rollBack();
-                return ['ok' => false, 'error' => 'This student registration has already been submitted.'];
+                $msg = 'This phone number is already registered.';
+                return ['ok' => false, 'errors' => ['phone' => $msg], 'error' => $msg];
+            }
+
+            // Find or create department under the selected active university
+            $dStmt = $pdo->prepare('SELECT id FROM departments WHERE university_id = ? AND LOWER(name) = LOWER(?) LIMIT 1');
+            $dStmt->execute([$universityId, $departmentName]);
+            $departmentId = (int)($dStmt->fetchColumn() ?: 0);
+            if ($departmentId <= 0) {
+                $dCode = 'D-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+                $insD = $pdo->prepare("INSERT INTO departments (university_id, name, code, status) VALUES (?, ?, ?, 'active')");
+                $insD->execute([$universityId, $departmentName, $dCode]);
+                $departmentId = (int)$pdo->lastInsertId();
             }
 
             $studentCode = self::generateStudentId();
@@ -128,6 +125,9 @@ class StudentService
             );
             $stmt->execute([$studentCode, $fullName, $phone, $gender, $universityId, $departmentId]);
             $id = (int)$pdo->lastInsertId();
+            if ($id <= 0) {
+                throw new \RuntimeException('Insert did not return a valid student ID.');
+            }
             $pdo->commit();
             return ['ok' => true, 'id' => $id, 'student_id' => $studentCode];
         } catch (\Throwable $e) {
@@ -135,7 +135,7 @@ class StudentService
                 $pdo->rollBack();
             }
             error_log('Public student registration error: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Failed to save student registration. Please try again.'];
+            return ['ok' => false, 'errors' => [], 'error' => 'Failed to save student registration. Please try again.'];
         }
     }
 
