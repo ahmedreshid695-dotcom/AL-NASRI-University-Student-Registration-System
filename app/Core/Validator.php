@@ -36,6 +36,16 @@ class Validator
         return (bool)preg_match('/^(?=.*\p{L})[\p{L}\s\'\x{2019}-]+$/u', $cleaned);
     }
 
+    public static function isValidUniversity(string $university): bool
+    {
+        $cleaned = self::cleanSpaces($university);
+        $len = mb_strlen($cleaned, 'UTF-8');
+        if ($len < 2 || $len > 200) {
+            return false;
+        }
+        return (bool)preg_match('/^(?=.*\p{L})[\p{L}\s\'\x{2019}-]+$/u', $cleaned);
+    }
+
     public static function isValidEmail(string $email): bool
     {
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false && strlen($email) <= 190;

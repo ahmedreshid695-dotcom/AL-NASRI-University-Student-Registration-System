@@ -8,7 +8,6 @@ use App\Core\Security;
 use App\Core\Session;
 use App\Services\SettingsService;
 use App\Services\StudentService;
-use App\Services\UniversityService;
 
 Security::sendHeaders();
 Session::start();
@@ -30,14 +29,13 @@ $showLogoReg = ($app['show_logo_registration'] === '1') && ($logoUrl !== '');
 $error = '';
 $fieldErrors = [];
 $submittedSuccess = Session::getFlash('reg_success');
-$universities = UniversityService::getActiveList();
 
 $old = [
-    'full_name'     => (string)($_POST['full_name'] ?? ''),
-    'university_id' => (int)($_POST['university_id'] ?? 0),
-    'department'    => (string)($_POST['department'] ?? ''),
-    'gender'        => (string)($_POST['gender'] ?? ''),
-    'phone'         => (string)($_POST['phone'] ?? ''),
+    'full_name'  => (string)($_POST['full_name'] ?? ''),
+    'university' => (string)($_POST['university'] ?? ''),
+    'department' => (string)($_POST['department'] ?? ''),
+    'gender'     => (string)($_POST['gender'] ?? ''),
+    'phone'      => (string)($_POST['phone'] ?? ''),
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -56,16 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $fieldErrors = $res['errors'] ?? [];
             $error = empty($fieldErrors) ? ($res['error'] ?? 'Please check the form fields and try again.') : '';
-        }
-    }
-}
-
-$selectedUniversityName = '';
-if ($old['university_id'] > 0) {
-    foreach ($universities as $u) {
-        if ((int)$u['id'] === $old['university_id']) {
-            $selectedUniversityName = (string)$u['name'];
-            break;
         }
     }
 }
@@ -95,39 +83,6 @@ $submitToken = (string)$_SESSION['_reg_submit_token'];
             --alnasri-bg: <?= e($app['reg_bg_color']) ?>;
         }
         .btn-purple { background-color: <?= e($app['button_color']) ?>; border-color: <?= e($app['button_color']) ?>; }
-        .uni-combobox { position: relative; }
-        .uni-dropdown-menu {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            z-index: 1050;
-            max-height: 240px;
-            overflow-y: auto;
-            background: #fff;
-            border: 1px solid #dadce0;
-            border-radius: 8px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-            margin-top: 4px;
-            display: none;
-        }
-        .uni-dropdown-menu.show { display: block; }
-        .uni-dropdown-item {
-            padding: 10px 14px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            border-bottom: 1px solid #f1f3f4;
-        }
-        .uni-dropdown-item:last-child { border-bottom: none; }
-        .uni-dropdown-item:hover, .uni-dropdown-item.active {
-            background-color: #f3e8ff;
-            color: var(--alnasri-primary);
-        }
-        .uni-dropdown-empty {
-            padding: 10px 14px;
-            color: #6c757d;
-            font-size: 0.9rem;
-        }
     </style>
 </head>
 <body style="<?= $regBgStyle ?>">
@@ -178,31 +133,15 @@ $submitToken = (string)$_SESSION['_reg_submit_token'];
                 </div>
             </div>
 
-            <!-- 2. University (Searchable Dropdown) -->
+            <!-- 2. University (Manual Text Input) -->
             <div class="gform-card">
-                <label for="university_search" class="gform-label">University <span class="gform-req">*</span></label>
-                <div class="uni-combobox" id="uniCombobox">
-                    <input type="hidden" id="university_id" name="university_id" value="<?= $old['university_id'] > 0 ? (int)$old['university_id'] : '' ?>">
-                    <input type="text" id="university_search"
-                           class="form-control gform-input <?= isset($fieldErrors['university_id']) ? 'is-invalid' : '' ?>"
-                           placeholder="<?= empty($universities) ? 'No active universities available' : 'Search and select your university...' ?>"
-                           autocomplete="off"
-                           value="<?= e($selectedUniversityName) ?>"
-                           <?= empty($universities) ? 'disabled' : 'required' ?>>
-                    <div class="uni-dropdown-menu" id="universityDropdown" role="listbox" aria-label="Universities">
-                        <?php foreach ($universities as $u): ?>
-                            <div class="uni-dropdown-item"
-                                 role="option"
-                                 data-id="<?= (int)$u['id'] ?>"
-                                 data-name="<?= e((string)$u['name']) ?>">
-                                <?= e((string)$u['name']) ?>
-                            </div>
-                        <?php endforeach; ?>
-                        <div class="uni-dropdown-empty d-none" id="universityEmpty">No matching university found.</div>
-                    </div>
-                </div>
-                <div class="invalid-feedback" id="universityError" <?= isset($fieldErrors['university_id']) ? 'style="display:block;"' : '' ?>>
-                    <?= e($fieldErrors['university_id'] ?? 'Please select a valid university from the dropdown list.') ?>
+                <label for="university" class="gform-label">University <span class="gform-req">*</span></label>
+                <input type="text" id="university" name="university"
+                       class="form-control gform-input <?= isset($fieldErrors['university']) ? 'is-invalid' : '' ?>"
+                       placeholder="Enter your university name" required minlength="2" maxlength="200"
+                       value="<?= e($old['university']) ?>">
+                <div class="invalid-feedback" id="universityError" <?= isset($fieldErrors['university']) ? 'style="display:block;"' : '' ?>>
+                    <?= e($fieldErrors['university'] ?? 'Please enter a valid university name (letters, spaces, hyphens, or apostrophes only; no digits).') ?>
                 </div>
             </div>
 
@@ -275,13 +214,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullNameInput = document.getElementById('full_name');
     const fullNameError = document.getElementById('fullNameError');
 
-    const uniIdInput = document.getElementById('university_id');
-    const uniSearchInput = document.getElementById('university_search');
-    const uniDropdown = document.getElementById('universityDropdown');
-    const uniEmpty = document.getElementById('universityEmpty');
+    const uniInput = document.getElementById('university');
     const uniError = document.getElementById('universityError');
-    const uniCombobox = document.getElementById('uniCombobox');
-    const uniItems = uniDropdown ? Array.from(uniDropdown.querySelectorAll('.uni-dropdown-item')) : [];
 
     const deptInput = document.getElementById('department');
     const deptError = document.getElementById('departmentError');
@@ -326,12 +260,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function validateUniversity() {
-        const idVal = parseInt(uniIdInput.value, 10);
-        if (!idVal || idVal <= 0) {
-            setFieldError(uniSearchInput, uniError, 'Please select a valid university from the dropdown list.');
+        const val = uniInput.value.trim().replace(/\s+/g, ' ');
+        if (!val) {
+            setFieldError(uniInput, uniError, 'University is required.');
             return false;
         }
-        setFieldError(uniSearchInput, uniError, '');
+        if (val.length < 2 || val.length > 200 || !nameRegex.test(val)) {
+            setFieldError(uniInput, uniError, 'University must be 2–200 characters and contain only letters, spaces, hyphens, or apostrophes (no digits).');
+            return false;
+        }
+        setFieldError(uniInput, uniError, '');
         return true;
     }
 
@@ -379,54 +317,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     }
 
-    // Searchable University Dropdown
-    function filterUniversities(query) {
-        const q = query.trim().toLowerCase();
-        let visibleCount = 0;
-        uniItems.forEach(item => {
-            const name = (item.dataset.name || '').toLowerCase();
-            if (q === '' || name.includes(q)) {
-                item.style.display = 'block';
-                visibleCount++;
-            } else {
-                item.style.display = 'none';
-            }
-        });
-        if (uniEmpty) {
-            uniEmpty.classList.toggle('d-none', visibleCount > 0);
-        }
-    }
-
-    if (uniSearchInput && uniDropdown) {
-        uniSearchInput.addEventListener('focus', () => {
-            filterUniversities(uniSearchInput.value);
-            uniDropdown.classList.add('show');
-        });
-
-        uniSearchInput.addEventListener('input', () => {
-            uniIdInput.value = '';
-            filterUniversities(uniSearchInput.value);
-            uniDropdown.classList.add('show');
-        });
-
-        uniItems.forEach(item => {
-            item.addEventListener('mousedown', (e) => {
-                e.preventDefault();
-                uniIdInput.value = item.dataset.id || '';
-                uniSearchInput.value = item.dataset.name || '';
-                uniDropdown.classList.remove('show');
-                validateUniversity();
-            });
-        });
-
-        document.addEventListener('click', (e) => {
-            if (uniCombobox && !uniCombobox.contains(e.target)) {
-                uniDropdown.classList.remove('show');
-            }
-        });
-    }
-
     if (fullNameInput) fullNameInput.addEventListener('input', () => setFieldError(fullNameInput, fullNameError, ''));
+    if (uniInput) uniInput.addEventListener('input', () => setFieldError(uniInput, uniError, ''));
     if (deptInput) deptInput.addEventListener('input', () => setFieldError(deptInput, deptError, ''));
     if (phoneInput) phoneInput.addEventListener('input', () => setFieldError(phoneInput, phoneError, ''));
 
@@ -437,8 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (clearBtn) {
         clearBtn.addEventListener('click', () => {
             setFieldError(fullNameInput, fullNameError, '');
-            setFieldError(uniSearchInput, uniError, '');
-            if (uniIdInput) uniIdInput.value = '';
+            setFieldError(uniInput, uniError, '');
             setFieldError(deptInput, deptError, '');
             setFieldError(phoneInput, phoneError, '');
             form.querySelectorAll('input[name="gender"]').forEach(r => r.classList.remove('is-invalid'));

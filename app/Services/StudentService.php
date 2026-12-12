@@ -51,7 +51,7 @@ class StudentService
     public static function registerPublic(array $data): array
     {
         $fullName       = \App\Core\Validator::cleanSpaces((string)($data['full_name'] ?? ''));
-        $universityId   = (int)($data['university_id'] ?? 0);
+        $universityName = \App\Core\Validator::cleanSpaces((string)($data['university'] ?? ''));
         $departmentName = \App\Core\Validator::cleanSpaces((string)($data['department'] ?? ''));
         $gender         = trim((string)($data['gender'] ?? ''));
         $phone          = \App\Core\Validator::normalizePhone((string)($data['phone'] ?? ''));
@@ -64,16 +64,10 @@ class StudentService
             $errors['full_name'] = 'Full Name must be 2–150 characters and contain only letters, spaces, hyphens, or apostrophes (no digits).';
         }
 
-        $pdo = Database::getConnection();
-
-        if ($universityId <= 0) {
-            $errors['university_id'] = 'Please select a valid university from the list.';
-        } else {
-            $uStmt = $pdo->prepare("SELECT id FROM universities WHERE id = ? AND status = 'active' LIMIT 1");
-            $uStmt->execute([$universityId]);
-            if (!$uStmt->fetchColumn()) {
-                $errors['university_id'] = 'Selected university is invalid or inactive.';
-            }
+        if ($universityName === '') {
+            $errors['university'] = 'University is required.';
+        } elseif (!\App\Core\Validator::isValidUniversity($universityName)) {
+            $errors['university'] = 'University must be 2–200 characters and contain only letters, spaces, hyphens, or apostrophes (no digits).';
         }
 
         if ($departmentName === '') {
@@ -96,6 +90,7 @@ class StudentService
             return ['ok' => false, 'errors' => $errors, 'error' => (string)reset($errors)];
         }
 
+        $pdo = Database::getConnection();
         $pdo->beginTransaction();
         try {
             // Check duplicate phone number before registration
@@ -107,7 +102,18 @@ class StudentService
                 return ['ok' => false, 'errors' => ['phone' => $msg], 'error' => $msg];
             }
 
-            // Find or create department under the selected active university
+            // Find or create university by name (case-insensitive)
+            $uStmt = $pdo->prepare('SELECT id FROM universities WHERE LOWER(name) = LOWER(?) LIMIT 1');
+            $uStmt->execute([$universityName]);
+            $universityId = (int)($uStmt->fetchColumn() ?: 0);
+            if ($universityId <= 0) {
+                $uCode = 'U-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+                $insU = $pdo->prepare("INSERT INTO universities (name, code, status) VALUES (?, ?, 'active')");
+                $insU->execute([$universityName, $uCode]);
+                $universityId = (int)$pdo->lastInsertId();
+            }
+
+            // Find or create department under that university
             $dStmt = $pdo->prepare('SELECT id FROM departments WHERE university_id = ? AND LOWER(name) = LOWER(?) LIMIT 1');
             $dStmt->execute([$universityId, $departmentName]);
             $departmentId = (int)($dStmt->fetchColumn() ?: 0);
